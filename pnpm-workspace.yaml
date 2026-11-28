@@ -1,0 +1,2 @@
+# The pkg.pr.new snapshots in package.json pull their own dependencies from tarball URLs.
+blockExoticSubdeps: false
