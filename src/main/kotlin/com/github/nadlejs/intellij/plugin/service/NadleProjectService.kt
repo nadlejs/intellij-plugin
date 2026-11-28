@@ -2,6 +2,7 @@ package com.github.nadlejs.intellij.plugin.service
 
 import com.github.nadlejs.intellij.plugin.util.NadleFileUtil
 import com.github.nadlejs.intellij.plugin.util.NodeJsResolver
+import com.github.nadlejs.intellij.plugin.util.ProjectResolverCli
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.intellij.openapi.Disposable
@@ -68,19 +69,7 @@ class NadleProjectService(private val project: Project) : Disposable {
 
 	private fun resolveCliPath(): String? {
 		val basePath = project.basePath ?: return null
-		val nodeModules = Path.of(basePath, "node_modules")
-
-		val direct = nodeModules.resolve("@nadle/project-resolver/cli.mjs")
-		if (Files.exists(direct)) return direct.toString()
-
-		val nadleLink = nodeModules.resolve("nadle")
-		if (Files.exists(nadleLink)) {
-			val sibling = nadleLink.toRealPath().parent
-				.resolve("@nadle/project-resolver/cli.mjs")
-			if (Files.exists(sibling)) return sibling.toString()
-		}
-
-		return null
+		return ProjectResolverCli.find(Path.of(basePath, "node_modules"))
 	}
 
 	private fun runCli(cwd: String): ProjectInfo? {
